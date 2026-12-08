@@ -157,7 +157,7 @@ await sleep(900)
 const detail = await evaluate(`(() => {
   const panel = document.querySelector('[data-panel="orders"]');
   const text = (panel.innerText || '').replace(/\\s+/g, ' ');
-  const codes = [...panel.querySelectorAll('span.font-mono')].map(s => s.textContent.trim()).filter(t => /^[0-9]{4}[A-Z]{2}$/.test(t));
+  const codes = [...panel.querySelectorAll('span.font-mono')].map(s => s.textContent.trim()).filter(t => /^[0-9]{2}(?:[0-9]{2}|[A-HJ-NP-Z][0-9])[A-Z]{2}$/.test(t));
   return {
     productIds: codes,
     items: (text.match(/Denim Shirt - Blue[^\\n]{0,60}/) || [''])[0],

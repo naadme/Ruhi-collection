@@ -71,7 +71,7 @@ expect('the body has no "Product Code"', /Product Code/.test(text), false)
 // The Product ID of every line that carries one.
 const withId = items.filter((i) => String(i.sku || '').trim())
 expect('every line that has a Product ID shows it', withId.every((i) => text.includes(i.sku)), true)
-expect('and each of them is CCPPCL', withId.every((i) => /^[0-9]{2}[0-9]{2}[A-Z]{2}$/.test(i.sku)), true)
+expect('and each of them is CCPPCL', withId.every((i) => /^[0-9]{2}(?:[0-9]{2}|[A-HJ-NP-Z][0-9])[A-Z]{2}$/.test(i.sku)), true)
 if (withId.length) console.log(`    Product ID(s) in the email: ${withId.map((i) => i.sku).join(', ')}`)
 
 // ---------------------------------------------------------------------------
@@ -94,7 +94,7 @@ section('the Order ID and the Product ID are two different things')
 // ---------------------------------------------------------------------------
 expect('the Order ID is DDMMYYNN', /^[0-9]{8}$/.test(order.reference), true)
 const ids = withId.map((i) => i.sku)
-expect('and the Product IDs are CCPPCL', ids.every((s) => /^[0-9]{2}[0-9]{2}[A-Z]{2}$/.test(s)), true)
+expect('and the Product IDs are CCPPCL', ids.every((s) => /^[0-9]{2}(?:[0-9]{2}|[A-HJ-NP-Z][0-9])[A-Z]{2}$/.test(s)), true)
 expect('and the two never look alike', ids.every((s) => !s.startsWith(order.reference)), true)
 
 console.log(`\n${failures ? '✗' : '✓'} ${checks - failures} of ${checks} checks passed`)

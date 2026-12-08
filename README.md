@@ -811,7 +811,7 @@ Every product carries a six-character Product ID in the format `CCPPCL`:
 | Part | Meaning | Example |
 |------|---------|---------|
 | `CC` | the category's two-digit number | `01` |
-| `PP` | the product's number inside that category | `01` |
+| `PP` | the design's number inside that category: `01`–`99`, then `A0`–`Z9` (no I, no O) | `01` |
 | `CL` | the colour's two letters | `BU` |
 
 So `0101BU` is the first design of category 01 in the colour "Blue", `0101RE`
@@ -833,10 +833,17 @@ catalogues, in GA4 and on old orders. Since then
   **lowest** number with its own letters — a Green for that design is
   `0296GE`; if that ID is taken (the design already has the colour), the
   design's next number is tried, then the next;
-- a **brand-new design** takes the category's next number, so a category holds
-  up to 99 designs, however many colours each has. Co-ord Sets has no number
-  left for a new design: its colours can still be added, and a new co-ord
-  design is refused with a message that says so.
+- a **brand-new design** takes the category's next number.
+
+**After 99, the numbers go on with a letter** and a digit — `A0` … `A9`,
+`B0` … `Z9` — skipping I and O, which read as 1 and 0 in an ID someone copies
+by hand (`20261209130000_product_numbers_after_99.sql`). The ID stays six
+characters, and a category holds up to 339 designs, however many colours each
+has. Co-ord Sets reached 99 on 8 Dec 2026, so its next design is `02A0`
+(`02A0BL` in black, its other colours `02A0…` too) and the one after it
+`02A1`. A category with numbers left keeps counting with digits. A number
+that an order line carries counts as used, so a deleted design's number is
+never given to a new design.
 
 **The category numbers** are assigned once, in the order the categories are
 displayed, and never move. Renaming a category changes only its label; a new

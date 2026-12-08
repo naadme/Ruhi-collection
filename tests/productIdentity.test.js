@@ -101,6 +101,19 @@ test('the Product ID is six characters: two numbers, two numbers, two letters', 
   assert.equal(productIdParts('nope').valid, false)
 })
 
+test('after 99, the design number goes on with a letter and a digit, never I or O', () => {
+  assert.equal(isProductId('02A0BL'), true, 'A0 follows 99')
+  assert.equal(isProductId('02H9GE'), true)
+  assert.equal(isProductId('02J0GE'), true, 'J0 follows H9')
+  assert.equal(isProductId('02Z9GE'), true, 'up to Z9')
+  assert.equal(isProductId('02I0BL'), false, 'never I, which reads as 1')
+  assert.equal(isProductId('02O0BL'), false, 'never O, which reads as 0')
+  assert.equal(isProductId('02AABL'), false, 'a letter, then a digit')
+  assert.equal(isProductId('020ABL'), false, 'never a digit, then a letter')
+  assert.equal(isProductId('A1A0BL'), false, 'the category is always two digits')
+  assert.deepEqual(productIdParts('02A0BL'), { category: '02', product: 'A0', colour: 'BL', valid: true })
+})
+
 test('a product with no Product ID has none — a web address is not one', () => {
   assert.equal(productId({ id: 'solid-shirts-blue' }), '')
   assert.equal(productId(null), '')

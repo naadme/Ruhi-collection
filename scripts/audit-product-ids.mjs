@@ -99,7 +99,7 @@ section('2. the storefront product page shows the Product ID')
 await goto('/product/solid-shirts-blue', 4500)
 const onPage = await evaluate(`(() => {
   const t = document.body.innerText || '';
-  const ids = (t.match(/\\b[0-9]{2}[0-9]{2}[A-Z]{2}\\b/g) || []);
+  const ids = (t.match(/\\b[0-9]{2}(?:[0-9]{2}|[A-HJ-NP-Z][0-9])[A-Z]{2}\\b/g) || []);
   return { ids: [...new Set(ids)], says: /Product ID/.test(t) };
 })()`)
 expect('the page says "Product ID"', onPage.says, true)
@@ -124,7 +124,7 @@ if (!harnessThere) {
   const panel = await evaluate(`(() => {
     const box = document.querySelector('[data-panel="products"]');
     const t = (box || document.body).innerText || '';
-    const ids = [...new Set((t.match(/\\b[0-9]{2}[0-9]{2}[A-Z]{2}\\b/g) || []))];
+    const ids = [...new Set((t.match(/\\b[0-9]{2}(?:[0-9]{2}|[A-HJ-NP-Z][0-9])[A-Z]{2}\\b/g) || []))];
     return { ids, hasCode: /Product code/i.test(t) };
   })()`)
   expect('the admin list says no "Product code"', panel.hasCode, false)
@@ -148,7 +148,7 @@ if (harnessThere) {
       hasCode: /Product code/i.test(t),
       hasProductId: /Product ID/.test(t),
       hasWebAddress: /Web address/.test(t),
-      ids: [...new Set((t.match(/\\b[0-9]{2}[0-9]{2}[A-Z]{2}\\b/g) || []))],
+      ids: [...new Set((t.match(/\\b[0-9]{2}(?:[0-9]{2}|[A-HJ-NP-Z][0-9])[A-Z]{2}\\b/g) || []))],
     };
   })()`)
   expect('the editor says no "Product code"', editor.hasCode, false)

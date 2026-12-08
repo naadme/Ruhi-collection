@@ -7,7 +7,9 @@
 // The Product ID is six characters:
 //
 //   CC   the category's number — 01, 02, 03 …
-//   PP   the product's number inside that category — 01, 02, 03 …
+//   PP   the design's number inside that category — 01 … 99, then a letter
+//        and a digit, A0 … Z9, without I and O (they read as 1 and 0); a
+//        colour added since 9 Dec 2026 shares its design's number
 //   CL   the colour's two letters — BU for Blue, BL for Black, RE for Red
 //
 // so 0101BU is the first product of category 01, in the colour Blue.
@@ -36,8 +38,8 @@ export function orderLineProductId(item) {
   return String(item?.sku ?? '').trim()
 }
 
-/** "0101BU" — true when the value has the shape of a Product ID. */
-export const PRODUCT_ID_RE = /^[0-9]{2}[0-9]{2}[A-Z]{2}$/
+/** "0101BU" or "02A0BL" — true when the value has the shape of a Product ID. */
+export const PRODUCT_ID_RE = /^[0-9]{2}(?:[0-9]{2}|[A-HJ-NP-Z][0-9])[A-Z]{2}$/
 
 /** True when the value is a well-formed Product ID. */
 export const isProductId = (v) => PRODUCT_ID_RE.test(String(v ?? '').trim())
