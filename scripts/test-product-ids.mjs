@@ -12,14 +12,17 @@
 //   1. the Product ID is CCPPCL — the category's number, the product's
 //      number in that category, and the colour's two letters;
 //   2. every colour of a design is a product of its own, with a Product ID
-//      of its own, and two products never share one;
+//      of its own, and two products never share one — while the colours of
+//      one design share its number, told apart by their letters, and a new
+//      design takes the next number;
 //   3. two colours that want the same letters (Blue and Black) are told
 //      apart by a rule that is written down and never changes;
 //   4. editing a product keeps its number — only the parts that describe
 //      what it is NOW are refreshed — and an ID somebody else holds is never
 //      taken;
 //   5. an order snapshots the Product ID onto its line, and the snapshot
-//      does not drift when the product is edited afterwards.
+//      does not drift when the product is edited afterwards — and an ID an
+//      order carries for another product is never given to a new one.
 import pg from 'pg'
 
 const { Client } = pg
@@ -79,7 +82,7 @@ expect('the category is numbered with two digits', /^[0-9]{2}$/.test(String(cat.
 const catCode = cat.rows[0].code
 
 // ---------------------------------------------------------------------------
-section('2. every colour is a product with a Product ID of its own')
+section('2. every colour has a Product ID of its own; a design’s colours share its number')
 // ---------------------------------------------------------------------------
 const addProduct = async (id, colour, title) => {
   const r = await q(`insert into public.products (id, title, type, price, sizes, is_active, colour)
@@ -89,13 +92,15 @@ const addProduct = async (id, colour, title) => {
 const black = await addProduct(`${PREFIX}-black`, 'Black', 'Test Piece - Black')
 const blue = await addProduct(`${PREFIX}-blue`, 'Blue', 'Test Piece - Blue')
 const red = await addProduct(`${PREFIX}-red`, 'Red', 'Test Piece - Red')
+const other = await addProduct(`${PREFIX}-other-black`, 'Black', 'Other Piece - Black')
 
-expect('the first product is CCPPCL', black.sku, `${catCode}01BL`)
-expect('the second product is CCPPCL', blue.sku, `${catCode}02BU`)
-expect('the third product is CCPPCL', red.sku, `${catCode}03RE`)
+expect('the first design is CCPPCL', black.sku, `${catCode}01BL`)
+expect('its second colour shares the number, with letters of its own', blue.sku, `${catCode}01BU`)
+expect('and so does its third', red.sku, `${catCode}01RE`)
+expect('a second design takes the next number', other.sku, `${catCode}02BL`)
 expect('every Product ID has the six-character shape',
-  [black.sku, blue.sku, red.sku].every((s) => /^[0-9]{2}[0-9]{2}[A-Z]{2}$/.test(s)), true)
-expect('and no two products share one', new Set([black.sku, blue.sku, red.sku]).size, 3)
+  [black.sku, blue.sku, red.sku, other.sku].every((s) => /^[0-9]{2}[0-9]{2}[A-Z]{2}$/.test(s)), true)
+expect('and no two products share one', new Set([black.sku, blue.sku, red.sku, other.sku]).size, 4)
 
 // ---------------------------------------------------------------------------
 section('3. two colours that want the same letters')
@@ -113,7 +118,7 @@ expect('while Blue keeps the next pair of its own letters', byColour.blue, 'BU')
 const fern = await addProduct(`${PREFIX}-fern`, 'Fern Green', 'Test Piece - Fern Green')
 const fernCode = await q(`select code from public.colour_codes where colour = 'ferngreen'`)
 expect('a brand-new colour is given letters', /^[A-Z]{2}$/.test(fernCode.rows[0].code), true)
-expect('and its Product ID uses them', fern.sku, `${catCode}04${fernCode.rows[0].code}`)
+expect('and its Product ID uses them, on its design’s number', fern.sku, `${catCode}01${fernCode.rows[0].code}`)
 const fernAgain = await q(`select code from public.colour_codes where colour = 'ferngreen'`)
 expect('the answer is written down, so it never changes', fernAgain.rows[0].code, fernCode.rows[0].code)
 
@@ -122,7 +127,17 @@ section('4. editing a product keeps its number')
 // ---------------------------------------------------------------------------
 // The colour changes: the letters change, the number does not.
 const edited = await q(`update public.products set colour = 'Wine' where id = $1 returning sku`, [`${PREFIX}-red`])
-expect('a colour change keeps the product’s number', edited.rows[0].sku, `${catCode}03WI`)
+expect('a colour change keeps the product’s number', edited.rows[0].sku, `${catCode}01WI`)
+
+// A Product ID somebody else holds is never taken. Blue renamed Fern Green
+// would collide with the Fern Green colour; the design has no other number
+// yet, so it takes the category's next one.
+const clash = await q(`update public.products set colour = 'Fern Green' where id = $1 returning sku`, [`${PREFIX}-blue`])
+expect('an ID somebody else holds is never taken', clash.rows[0].sku, `${catCode}03${fernCode.rows[0].code}`)
+// Wine renamed Black would collide with Black on 01; the design now also has
+// 03, where Black is free, so it moves there instead of taking a new number.
+const clash2 = await q(`update public.products set colour = 'Black' where id = $1 returning sku`, [`${PREFIX}-red`])
+expect('a colliding edit moves to another of its design’s numbers', clash2.rows[0].sku, `${catCode}03BL`)
 
 // The category changes: the category's number changes, the product's number
 // does not — unless the ID it would take is already held, in which case it
@@ -137,11 +152,6 @@ expect('and it never takes an ID somebody else holds', collision.rows.length, 0)
 // kept exactly as it is.
 const back = await q(`update public.products set type = $1 where id = $2 returning sku`, [CATEGORY, `${PREFIX}-black`])
 expect('and its own number is kept when it comes back', back.rows[0].sku, `${catCode}${movedSku.slice(2, 4)}${movedSku.slice(4)}`)
-
-// A Product ID somebody else holds is never taken.
-const clash = await q(`update public.products set colour = 'Red' where id = $1 returning sku`, [`${PREFIX}-blue`])
-expect('an ID somebody else holds is never taken', clash.rows[0].sku !== blue.sku, true)
-expect('and the product still has a well-formed ID', /^[0-9]{2}[0-9]{2}[A-Z]{2}$/.test(clash.rows[0].sku), true)
 
 // ---------------------------------------------------------------------------
 section('5. an order snapshots the Product ID')
@@ -161,6 +171,15 @@ await q(`update public.products set colour = 'Off White' where id = $1`, [produc
 const lineAfter = await q(`select sku from public.order_items where order_id = $1`, [order.rows[0].id])
 expect('and the snapshot does not drift when the product is edited', lineAfter.rows[0].sku, product.rows[0].sku)
 expect('while the product itself has moved on', (await q(`select sku from public.products where id = $1`, [product.rows[0].id])).rows[0].sku !== product.rows[0].sku, true)
+
+// An ID an order line carries for another product is never given to a new
+// one. A Grey colour would take the design's first number, 01GR — but an old
+// order names 01GR for a product that is gone — so it takes the design's
+// next number.
+await q(`insert into public.order_items (order_id, product_id, title, size, qty, unit_price, sku)
+         values ($1, $2, 'A deleted piece', 'M', 1, 500, $3)`, [order.rows[0].id, `${PREFIX}-deleted`, `${catCode}01GR`])
+const grey = await addProduct(`${PREFIX}-grey`, 'Grey', 'Test Piece - Grey')
+expect('an ID an old order carries is never given to a new product', grey.sku, `${catCode}03GR`)
 
 // ---------------------------------------------------------------------------
 section('6. no two products share a Product ID')
