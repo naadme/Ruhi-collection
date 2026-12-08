@@ -814,10 +814,29 @@ Every product carries a six-character Product ID in the format `CCPPCL`:
 | `PP` | the product's number inside that category | `01` |
 | `CL` | the colour's two letters | `BU` |
 
-So `0101BU` is the first product of category 01, in the colour "Blue", and
-`0102RE` is the second product of that category, in the colour "Red". **Every
-colour of a design is a product of its own** and carries its own Product ID —
-a design never shares one ID between its colourways.
+So `0101BU` is the first design of category 01 in the colour "Blue", `0101RE`
+is the same design in "Red", and `0102RE` is the second design of that
+category in "Red". **Every colour of a design is a product of its own** and
+carries its own Product ID — a design never shares one ID between its
+colourways — but the colours of a design share its **number**: only their
+letters differ.
+
+**Older colours keep their own numbers.** Until 9 Dec 2026 the database could
+not tell which rows were colours of one design, so every colour was given a
+number of its own: "Solid shirt and Linen pant" is `0296LA`, `0297BL`,
+`0298BR` and `0299YE`, and Co-ord Sets used all 99 numbers on only 17 designs.
+Those IDs never change — they are the item IDs in the Meta and Google
+catalogues, in GA4 and on old orders. Since then
+(`20261209120000_colours_share_design_number.sql`):
+
+- a new colour of a design already in its category takes the design's
+  **lowest** number with its own letters — a Green for that design is
+  `0296GE`; if that ID is taken (the design already has the colour), the
+  design's next number is tried, then the next;
+- a **brand-new design** takes the category's next number, so a category holds
+  up to 99 designs, however many colours each has. Co-ord Sets has no number
+  left for a new design: its colours can still be added, and a new co-ord
+  design is refused with a message that says so.
 
 **The category numbers** are assigned once, in the order the categories are
 displayed, and never move. Renaming a category changes only its label; a new
@@ -850,7 +869,9 @@ means the colour it always meant.
 **The Product IDs are assigned by the database** (`assign_product_sku`), never
 typed by hand, and never reused. A product keeps its number when it is edited;
 only the parts that describe what it *is now* — its category and its colour —
-are refreshed, and an ID somebody else already holds is never taken.
+are refreshed, and an ID somebody else already holds is never taken (the
+product moves to another of its design's numbers instead). An ID that an order
+line carries for another product is never given to a new one.
 
 **The Product ID is snapshotted onto every ordered line** (`order_items.sku`),
 exactly like the title and the price, so an order always names the exact
