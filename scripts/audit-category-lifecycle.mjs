@@ -117,7 +117,7 @@ try {
   check('a product can be saved into the new category', product.length === 1, product[0]?.type || '')
   check(
     'the product is given a Product ID built from the new category’s own code',
-    String(product[0]?.sku || '').startsWith(String(categoryCode)) && /^[0-9]{2}[0-9]{2}[A-Z]{2}$/.test(String(product[0]?.sku || '')),
+    String(product[0]?.sku || '').startsWith(String(categoryCode)) && /^[0-9]{2}(?:[0-9]{2}|[A-HJ-NP-Z][0-9])[A-Z]{2}$/.test(String(product[0]?.sku || '')),
     product[0]?.sku || 'none',
   )
 

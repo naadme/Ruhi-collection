@@ -60,7 +60,7 @@ test('a design’s number is only reused for a free ID', () => {
     'and nobody can call it from a browser')
 })
 
-test('the 99 ceiling stays, with a message that says what is still possible', () => {
+test('a new design still meets the ceiling, with a message that says what is still possible (letters after 99 came in 20261209130000)', () => {
   const next = fn('next_product_number')
   assert.match(next, /if next_num > 99 then/, 'two digits are still all the format has')
   assert.match(next, /You can still add colours to the designs already in this category/)
