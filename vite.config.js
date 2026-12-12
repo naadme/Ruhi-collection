@@ -54,8 +54,8 @@ const preloadCheckoutOnCheckout = () => {
   }
 }
 
-// The homepage's code is its own file too (src/lib/homePage.js, homepage
-// redesign 21 Nov 2026), so product pages download less. On `/` itself the
+// The homepage's code is its own file too (src/lib/homePage.js, since
+// 21 Nov 2026), so product pages download less. On `/` itself the
 // same few bytes ask for it straight away — with the small files it shares
 // with the dashboard, which the bundler splits out — so the homepage does not
 // wait for the main script before fetching its own code. Plain `preload`, for
