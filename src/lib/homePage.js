@@ -1,4 +1,4 @@
-// The homepage's code is its own file, fetched on demand (homepage redesign,
+// The homepage's code is its own file, fetched on demand (since
 // 21 Nov 2026), so the product pages ads land on download less: almost every
 // ad visitor lands on a product page and never sees the homepage
 // (Ruhi_Speed_Framework.md, rule 4).
