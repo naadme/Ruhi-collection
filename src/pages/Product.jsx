@@ -244,13 +244,22 @@ export default function Product() {
 
   if (!answered) {
     return (
-      <section className="max-w-[1300px] mx-auto px-4 md:px-7 py-12" aria-busy="true" aria-label="Loading product">
+      // Laid out like the page below, so nothing moves when the product arrives:
+      // the same padding, and a line held where the breadcrumb goes.
+      <section className="max-w-[1300px] mx-auto px-4 md:px-7 py-8 md:py-12 min-h-screen" aria-busy="true" aria-label="Loading product">
         {/* The watchdog has given up waiting but the request is still going:
-            say so, rather than leave a silent skeleton on a slow connection. */}
-        {!loading && <p className="text-center text-black/60 text-[15px] mb-6">Still loading — your connection seems slow.</p>}
+            say so in that line, rather than leave a silent skeleton on a slow
+            connection. */}
+        {loading
+          ? <p aria-hidden="true" className="mb-6 text-[14px] w-3/4 bg-neutral-200 rounded animate-pulse">&nbsp;</p>
+          : <p className="mb-6 text-[14px] text-black/60">Still loading — your connection seems slow.</p>}
         <div className="grid md:grid-cols-2 gap-10 lg:gap-16 animate-pulse">
           <div className="w-full aspect-[3/4] bg-neutral-200 rounded" />
-          <div className="space-y-4 pt-4">
+          {/* Beside the photo only. On a phone the text sits under it, and how
+              far under depends on whether this colour has more than one photo
+              (a row of thumbnails), which is not known yet: bars drawn there
+              jumped 108px on the ad's page (24 Dec 2026). */}
+          <div className="hidden md:block space-y-4 pt-4">
             <div className="h-4 bg-neutral-200 rounded w-1/3" />
             <div className="h-9 bg-neutral-200 rounded w-3/4" />
             <div className="h-6 bg-neutral-200 rounded w-1/4" />
