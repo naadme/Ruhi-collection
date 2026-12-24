@@ -30,8 +30,9 @@ test('the page itself is never given a long cache', () => {
   }
 })
 
-test('the routing and the daily job are unchanged', () => {
-  assert.deepEqual(vercel.rewrites, [{ source: '/(.*)', destination: '/index.html' }])
+test('shoppers’ routing and the daily job are unchanged', () => {
+  // Every other rule may only take link-preview readers (tests/linkPreview.test.js).
+  assert.deepEqual(vercel.rewrites.filter((rule) => !rule.has), [{ source: '/(.*)', destination: '/index.html' }])
   assert.deepEqual(vercel.crons, [{ path: '/api/google-sheets-sync', schedule: '0 6 * * *' }])
 })
 
